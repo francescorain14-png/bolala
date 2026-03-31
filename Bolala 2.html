@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pembuktian Volume Bola</title>
+    <style>
+        :root {
+            --water-color: #3498db;
+            --glass-color: rgba(255, 255, 255, 0.3);
+            --bg-color: #1a1a2e;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .container {
+            text-align: center;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        /* Area Visualisasi */
+        .stage {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 40px;
+            margin: 40px 0;
+        }
+
+        /* Setengah Bola */
+        .hemisphere {
+            position: relative;
+            width: 200px;
+            height: 100px;
+            border: 3px solid #fff;
+            border-radius: 0 0 100px 100px;
+            overflow: hidden;
+            background: var(--glass-color);
+        }
+
+        .water-fill {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 0%;
+            background: var(--water-color);
+            transition: height 1s ease-in-out;
+            box-shadow: inset 0 5px 15px rgba(255,255,255,0.3);
+        }
+
+        /* Kerucut */
+        .cones {
+            display: flex;
+            gap: 30px;
+        }
+
+        .cone {
+            position: relative;
+            width: 0;
+            height: 0;
+            border-left: 50px solid transparent;
+            border-right: 50px solid transparent;
+            border-bottom: 100px solid #555; /* Warna kosong */
+            transition: border-bottom-color 0.5s;
+        }
+
+        .cone.full {
+            border-bottom-color: var(--water-color);
+        }
+
+        /* Tombol */
+        .controls {
+            display: flex;
+            gap: 15px;
+        }
+
+        button {
+            padding: 12px 25px;
+            font-size: 16px;
+            font-weight: bold;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: transform 0.1s, opacity 0.2s;
+        }
+
+        button:active { transform: scale(0.95); }
+        button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        .btn-start { background: #2ecc71; color: white; }
+        .btn-stop { background: #e74c3c; color: white; }
+        .btn-reset { background: #95a5a6; color: white; }
+
+        .label { margin-top: 10px; font-size: 14px; opacity: 0.8; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Pembuktian Volume Setengah Bola</h1>
+        <p>2 Kerucut ($t=r$) = 1 Setengah Bola</p>
+
+        <div class="stage">
+            <div>
+                <div class="hemisphere">
+                    <div id="water" class="water-fill"></div>
+                </div>
+                <div class="label">Setengah Bola</div>
+            </div>
+
+            <div class="cones">
+                <div>
+                    <div id="cone1" class="cone full"></div>
+                    <div class="label">Kerucut 1</div>
+                </div>
+                <div>
+                    <div id="cone2" class="cone full"></div>
+                    <div class="label">Kerucut 2</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button id="startBtn" class="btn-start">START</button>
+            <button id="stopBtn" class="btn-stop" disabled>STOP</button>
+            <button id="resetBtn" class="btn-reset">RESET</button>
+        </div>
+    </div>
+
+    <script>
+        let step = 0;
+        let animationTimeout;
+        const water = document.getElementById('water');
+        const cone1 = document.getElementById('cone1');
+        const cone2 = document.getElementById('cone2');
+        const startBtn = document.getElementById('startBtn');
+        const stopBtn = document.getElementById('stopBtn');
+        const resetBtn = document.getElementById('resetBtn');
+
+        function runAnimation() {
+            startBtn.disabled = true;
+            stopBtn.disabled = false;
+
+            if (step === 0) {
+                // Tuang kerucut pertama
+                animationTimeout = setTimeout(() => {
+                    cone1.classList.remove('full');
+                    water.style.height = '50%';
+                    step = 1;
+                    runAnimation(); // Lanjut ke step berikutnya
+                }, 1000);
+            } else if (step === 1) {
+                // Tuang kerucut kedua
+                animationTimeout = setTimeout(() => {
+                    cone2.classList.remove('full');
+                    water.style.height = '100%';
+                    step = 2;
+                    stopBtn.disabled = true;
+                }, 1500);
+            }
+        }
+
+        startBtn.onclick = () => {
+            runAnimation();
+        };
+
+        stopBtn.onclick = () => {
+            clearTimeout(animationTimeout);
+            startBtn.disabled = false;
+            stopBtn.disabled = true;
+        };
+
+        resetBtn.onclick = () => {
+            clearTimeout(animationTimeout);
+            step = 0;
+            water.style.height = '0%';
+            cone1.classList.add('full');
+            cone2.classList.add('full');
+            startBtn.disabled = false;
+            stopBtn.disabled = true;
+        };
+    </script>
+
+</body>
+</html>
